@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import {
-  AlertTriangle, Bath, BedDouble, Building2, CalendarDays, CheckCircle2, Eye, Flag, Heart,
+  AlertTriangle, Bath, BedDouble, Building2, CalendarDays, CheckCircle2, CreditCard, Eye, Flag, Heart,
   Mail, MapPin, Phone, Ruler, ShieldCheck,
 } from 'lucide-react'
 import { ListingCard } from '../components/ListingCard'
@@ -28,6 +28,8 @@ export function ListingDetailPage() {
   const [activeImage, setActiveImage] = useState(0)
   const [showReportForm, setShowReportForm] = useState(false)
   const [reportSent, setReportSent] = useState(false)
+  const [interestPercentage, setInterestPercentage] = useState(5)
+  const [paymentLoading, setPaymentLoading] = useState(false)
 
   useEffect(() => {
     if (id === undefined) {
@@ -90,41 +92,44 @@ export function ListingDetailPage() {
     }
   }
 
-  async function submitContact(event: FormEvent<HTMLFormElement>): Promise<void> {
+  async function initiateInterestPayment(event: FormEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault()
-    const form = event.currentTarget
-    const data = new FormData(form)
-    setActionError('')
-    setActionMessage('')
-
-    try {
-      await api('/contacts', { method: 'POST', body: data })
-      form.reset()
-      setActionMessage('Votre demande a bien été envoyée au propriétaire.')
-    } catch (submitError) {
-      setActionError(errorMessage(submitError))
+    if (id === undefined) {
+      return
     }
-  }
 
-  async function submitInterest(event: FormEvent<HTMLFormElement>): Promise<void> {
-    event.preventDefault()
     const form = event.currentTarget
     const data = new FormData(form)
+    const note = String(data.get('note') ?? '')
     setActionError('')
     setActionMessage('')
+    setPaymentLoading(true)
 
     try {
-      await api(`/listings/${id}/interests`, {
-        method: 'POST',
-        body: {
-          note: String(data.get('note') ?? ''),
-          percentage: Number(data.get('percentage') ?? 5),
+      const response = await api<{ payment_url: string; transaction_id: string; guaranteed_amount: number }>(
+        `/listings/${id}/interests/initiate-payment`,
+        {
+          method: 'POST',
+          body: {
+            note,
+            percentage: interestPercentage,
+          },
         },
-      })
-      form.reset()
-      setActionMessage('Votre intérêt a été transmis à l\u2019équipe Domora.')
+      )
+
+      sessionStorage.setItem(
+        'domora_pending_interest',
+        JSON.stringify({
+          listingId: Number(id),
+          percentage: interestPercentage,
+          note,
+        }),
+      )
+
+      window.location.href = response.payment_url
     } catch (submitError) {
       setActionError(errorMessage(submitError))
+      setPaymentLoading(false)
     }
   }
 
@@ -227,7 +232,7 @@ export function ListingDetailPage() {
       {isUnavailable && (
         <div className="alert alert-error" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1.5rem' }}>
           <AlertTriangle size={18} />
-          <strong>Bien indisponible</strong> — Ce bien n'est actuellement pas disponible. Les formulaires de contact sont désactivés.
+          <strong>Bien indisponible</strong> — Ce bien n'est actuellement pas disponible. Les demandes de réservation et de visite sont désactivées.
         </div>
       )}
 
@@ -290,7 +295,7 @@ export function ListingDetailPage() {
                   {listing.partner.email !== null && <span><Mail size={15} /> {listing.partner.email}</span>}
                 </div>
                 {(listing.partner.phone === null || listing.partner.email === null) && (
-                  <p className="muted">Les coordonnées complètes sont communiquées via le formulaire de contact.</p>
+                  <p className="muted">Les coordonnées complètes sont communiquées après émission d'intérêt.</p>
                 )}
               </div>
             </section>
@@ -337,36 +342,38 @@ export function ListingDetailPage() {
 
         <aside className="detail-sidebar">
           <section className="panel sticky-panel">
-            <h2>Contacter le propriétaire</h2>
+            <h2>Émettre un intérêt</h2>
             {actionError !== '' && <div className="alert alert-error">{actionError}</div>}
             {actionMessage !== '' && <div className="alert alert-success"><CheckCircle2 size={16} /> {actionMessage}</div>}
             {isUnavailable ? (
-              <p className="muted"><AlertTriangle size={16} /> Ce bien est indisponible. Le formulaire de contact est désactivé.</p>
-            ) : (
-              <form className="stack-form" onSubmit={(event) => void submitContact(event)}>
-                <input type="hidden" name="listing_id" value={listing.id} />
-                <label>Nom<input name="visitor_name" required defaultValue={user?.name ?? ''} /></label>
-                <label>E-mail<input name="visitor_email" type="email" required defaultValue={user?.email ?? ''} /></label>
-                <label>Téléphone<input name="visitor_phone" defaultValue={user?.phone ?? ''} /></label>
-                <label>Message<textarea name="message" rows={4} required defaultValue={`Bonjour, je souhaite obtenir plus d'informations sur « ${listing.title} ». Merci.`} /></label>
-                <label className="checkbox-field"><input name="consent" type="checkbox" value="1" required /> J'accepte que mes coordonnées soient transmises au propriétaire.</label>
-                <button className="btn btn-primary btn-block" type="submit"><Mail size={16} /> Envoyer le message</button>
-                <small>Vos coordonnées ne sont visibles que par le propriétaire de l'annonce.</small>
-              </form>
-            )}
-          </section>
-
-          <section className="panel">
-            <h2>Émettre un intérêt</h2>
-            {isUnavailable ? (
               <p className="muted"><AlertTriangle size={16} /> Formulaire désactivé — bien indisponible.</p>
             ) : user === null ? (
-              <p className="muted"><Link to="/connexion">Connectez-vous</Link> pour manifester votre intérêt et sécuriser le bien.</p>
+              <p className="muted"><Link to="/connexion">Connectez-vous</Link> pour émettre un intérêt et payer la réservation via FedaPay.</p>
             ) : (
-              <form className="stack-form" onSubmit={(event) => void submitInterest(event)}>
-                <label>Pourcentage de garantie (%)<input name="percentage" type="number" min="1" max="100" defaultValue="5" /></label>
+              <form className="stack-form" onSubmit={(event) => void initiateInterestPayment(event)}>
+                <label>
+                  Pourcentage de garantie (%)
+                  <input
+                    name="percentage"
+                    type="number"
+                    min="1"
+                    max="100"
+                    value={interestPercentage}
+                    onChange={(event) => {
+                      const val = Number(event.target.value)
+                      setInterestPercentage(Number.isFinite(val) ? Math.min(100, Math.max(1, val)) : 5)
+                    }}
+                    required
+                  />
+                </label>
+                <div className="muted" style={{ fontWeight: 600 }}>
+                  Montant de réservation : {formatNumber(Math.round((Number(listing.price) * interestPercentage) / 100))} XOF
+                </div>
                 <label>Note<textarea name="note" rows={3} placeholder="Précisez votre projet…" /></label>
-                <button className="btn btn-secondary btn-block" type="submit">Envoyer mon intérêt</button>
+                <button className="btn btn-primary btn-block" type="submit" disabled={paymentLoading}>
+                  <CreditCard size={16} /> {paymentLoading ? 'Redirection vers FedaPay…' : 'Payer la réservation (FedaPay)'}
+                </button>
+                <small>Le versement de garantie sécurise le bien et déclenche l'accompagnement Domora.</small>
               </form>
             )}
           </section>

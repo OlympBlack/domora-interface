@@ -7,6 +7,7 @@ import { AccountPage } from './pages/AccountPage'
 import { PartnerPage } from './pages/PartnerPage'
 import { AdminPage } from './pages/AdminPage'
 import { WantedPage } from './pages/WantedPage'
+import { PaymentReturnPage } from './pages/PaymentReturnPage'
 import { AuthProvider } from './components/AuthProvider'
 import { Layout } from './components/Layout'
 import { ProtectedRoute } from './components/ProtectedRoute'
@@ -34,6 +35,7 @@ function App() {
             <Route path="connexion" element={<LoginPage />} />
             <Route path="inscription" element={<RegisterPage />} />
             <Route path="verifier" element={<VerifyEmailPage />} />
+            <Route path="paiement/retour" element={<PaymentReturnPage />} />
             <Route path="espace" element={<ProtectedRoute><AccountPage /></ProtectedRoute>} />
             <Route path="partenaire" element={<ProtectedRoute><PartnerPage /></ProtectedRoute>} />
             <Route path="administration" element={<ProtectedRoute roles={['moderator', 'functional_admin', 'technical_admin', 'super_admin']}><AdminPage /></ProtectedRoute>} />

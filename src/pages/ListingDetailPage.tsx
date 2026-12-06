@@ -3,7 +3,7 @@ import type { FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import {
   AlertTriangle, Bath, BedDouble, Building2, CalendarDays, CheckCircle2, CreditCard, Eye, Flag, Heart,
-  Mail, MapPin, Phone, Ruler, ShieldCheck,
+  MapPin, Ruler, ShieldCheck,
 } from 'lucide-react'
 import { ListingCard } from '../components/ListingCard'
 import { MapView } from '../components/MapView'
@@ -30,6 +30,7 @@ export function ListingDetailPage() {
   const [reportSent, setReportSent] = useState(false)
   const [interestPercentage, setInterestPercentage] = useState(5)
   const [paymentLoading, setPaymentLoading] = useState(false)
+  const [activeAction, setActiveAction] = useState<'interest' | 'visit' | null>(null)
 
   useEffect(() => {
     if (id === undefined) {
@@ -149,6 +150,7 @@ export function ListingDetailPage() {
         },
       })
       form.reset()
+      setActiveAction(null)
       setActionMessage('Votre demande de visite a été envoyée.')
     } catch (submitError) {
       setActionError(errorMessage(submitError))
@@ -289,14 +291,8 @@ export function ListingDetailPage() {
               </div>
               <div>
                 <h3>{listing.partner.company_name ?? listing.partner.name}</h3>
-                <p className="muted">Membre depuis {formatDate(listing.partner.member_since)} · {listing.partner.city ?? 'Maroc'}</p>
-                <div className="partner-contacts">
-                  {listing.partner.phone !== null && <span><Phone size={15} /> {listing.partner.phone}</span>}
-                  {listing.partner.email !== null && <span><Mail size={15} /> {listing.partner.email}</span>}
-                </div>
-                {(listing.partner.phone === null || listing.partner.email === null) && (
-                  <p className="muted">Les coordonnées complètes sont communiquées après émission d'intérêt.</p>
-                )}
+                <p className="muted">Membre depuis {formatDate(listing.partner.member_since)} · {listing.partner.city ?? 'Domora'}</p>
+                <p className="muted">Mise en relation sécurisée assurée par l'équipe Domora.</p>
               </div>
             </section>
           )}
@@ -342,15 +338,49 @@ export function ListingDetailPage() {
 
         <aside className="detail-sidebar">
           <section className="panel sticky-panel">
-            <h2>Émettre un intérêt</h2>
+            <h2>Passer à l’action</h2>
             {actionError !== '' && <div className="alert alert-error">{actionError}</div>}
             {actionMessage !== '' && <div className="alert alert-success"><CheckCircle2 size={16} /> {actionMessage}</div>}
+
             {isUnavailable ? (
-              <p className="muted"><AlertTriangle size={16} /> Formulaire désactivé — bien indisponible.</p>
-            ) : user === null ? (
-              <p className="muted"><Link to="/connexion">Connectez-vous</Link> pour émettre un intérêt et payer la réservation via FedaPay.</p>
+              <p className="muted"><AlertTriangle size={16} /> Actions désactivées — bien indisponible.</p>
             ) : (
-              <form className="stack-form" onSubmit={(event) => void initiateInterestPayment(event)}>
+              <div className="stack-form">
+                <button
+                  type="button"
+                  className={`btn ${activeAction === 'interest' ? 'btn-primary' : 'btn-primary'} btn-block`}
+                  onClick={() => {
+                    if (user === null) {
+                      navigate('/connexion')
+                      return
+                    }
+                    setActiveAction(activeAction === 'interest' ? null : 'interest')
+                  }}
+                >
+                  <CreditCard size={16} /> Émettre un intérêt
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-block"
+                  onClick={() => {
+                    if (user === null) {
+                      navigate('/connexion')
+                      return
+                    }
+                    setActiveAction(activeAction === 'visit' ? null : 'visit')
+                  }}
+                >
+                  <CalendarDays size={16} /> Demander un rendez-vous
+                </button>
+                {user === null && (
+                  <small className="muted">Connectez-vous pour réserver ce bien ou demander une visite.</small>
+                )}
+              </div>
+            )}
+
+            {!isUnavailable && user !== null && activeAction === 'interest' && (
+              <form className="stack-form" style={{ marginTop: '1.25rem', paddingTop: '1.25rem', borderTop: '1px solid var(--line)' }} onSubmit={(event) => void initiateInterestPayment(event)}>
+                <h3>Émettre un intérêt</h3>
                 <label>
                   Pourcentage de garantie (%)
                   <input
@@ -370,25 +400,25 @@ export function ListingDetailPage() {
                   Montant de réservation : {formatNumber(Math.round((Number(listing.price) * interestPercentage) / 100))} XOF
                 </div>
                 <label>Note<textarea name="note" rows={3} placeholder="Précisez votre projet…" /></label>
-                <button className="btn btn-primary btn-block" type="submit" disabled={paymentLoading}>
-                  <CreditCard size={16} /> {paymentLoading ? 'Redirection vers FedaPay…' : 'Payer la réservation (FedaPay)'}
-                </button>
+                <div className="button-row">
+                  <button className="btn btn-primary btn-block" type="submit" disabled={paymentLoading}>
+                    <CreditCard size={16} /> {paymentLoading ? 'Redirection vers FedaPay…' : 'Payer la réservation (FedaPay)'}
+                  </button>
+                  <button className="btn btn-ghost" type="button" onClick={() => setActiveAction(null)}>Fermer</button>
+                </div>
                 <small>Le versement de garantie sécurise le bien et déclenche l'accompagnement Domora.</small>
               </form>
             )}
-          </section>
 
-          <section className="panel">
-            <h2>Programmer une visite</h2>
-            {isUnavailable ? (
-              <p className="muted"><AlertTriangle size={16} /> Formulaire désactivé — bien indisponible.</p>
-            ) : user === null ? (
-              <p className="muted">Connectez-vous pour proposer une date de visite.</p>
-            ) : (
-              <form className="stack-form" onSubmit={(event) => void submitVisit(event)}>
+            {!isUnavailable && user !== null && activeAction === 'visit' && (
+              <form className="stack-form" style={{ marginTop: '1.25rem', paddingTop: '1.25rem', borderTop: '1px solid var(--line)' }} onSubmit={(event) => void submitVisit(event)}>
+                <h3>Demander un rendez-vous</h3>
                 <label>Date et heure<input name="scheduled_at" type="datetime-local" required /></label>
                 <label>Message<textarea name="message" rows={2} placeholder="Informations complémentaires…" /></label>
-                <button className="btn btn-secondary btn-block" type="submit">Demander une visite</button>
+                <div className="button-row">
+                  <button className="btn btn-secondary btn-block" type="submit">Envoyer la demande</button>
+                  <button className="btn btn-ghost" type="button" onClick={() => setActiveAction(null)}>Fermer</button>
+                </div>
               </form>
             )}
           </section>

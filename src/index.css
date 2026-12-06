@@ -508,7 +508,7 @@ th { color: var(--muted); font-size: 0.74rem; text-transform: uppercase; letter-
 
 .faq-header { margin-bottom: 28px; }
 
-.faq-eyebrow { display: inline-block; margin-bottom: 8px; color: var(--success); font-size: 0.74rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
+.faq-eyebrow { display: inline-block; margin-bottom: 8px; color: var(--navy); font-size: 0.74rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
 
 .faq-list { max-width: 980px; border-radius: 6px; overflow: hidden; border: 1px solid #ece5d6; }
 

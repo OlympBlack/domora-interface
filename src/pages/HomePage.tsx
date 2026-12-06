@@ -15,29 +15,34 @@ const HERO_FALLBACK_IMAGES = [
 
 const FAQ_ITEMS = [
   {
-    question: 'Faut-il créer un compte pour chercher un logement ?',
+    question: 'Comment réserver un bien et émettre un intérêt sur Domora ?',
     answer:
-      'Non, la recherche et la consultation des annonces sont accessibles librement sans inscription. En revanche, un compte membre est nécessaire pour enregistrer des favoris, programmer une visite, signaler une annonce ou émettre un intérêt avec réservation.',
+      'Depuis la fiche d’un bien disponible, indiquez votre pourcentage de garantie et cliquez sur « Payer la réservation (FedaPay) ». Une fois le paiement confirmé, le bien est immédiatement bloqué (indisponible) et un conseiller Domora vous accompagne jusqu’à la conclusion.',
   },
   {
-    question: 'Comment une annonce est-elle vérifiée ?',
+    question: 'Comment programmer une visite pour un bien qui m’intéresse ?',
     answer:
-      'Chaque annonce soumise sur Domora est examinée par notre équipe de modération avant sa publication. Les propriétaires et professionnels peuvent également demander la certification de leur bien en fournissant les justificatifs requis.',
+      'Connectez-vous à votre compte membre et utilisez le formulaire « Programmer une visite » sur la fiche du bien. Le propriétaire reçoit votre demande dans son espace personnel et peut l’accepter ou vous répondre directement.',
   },
   {
-    question: 'Que comprennent les sommes à l’entrée ?',
+    question: 'Quelle est la différence entre un compte Particulier et un compte Professionnel ?',
     answer:
-      'Lors de l’émission d’un intérêt, vous versez un pourcentage de garantie sécurisé via FedaPay pour réserver le bien et déclencher l’accompagnement d’un conseiller Domora. Les modalités finales (caution, loyers d’avance ou prix d’acquisition) sont précisées lors du suivi du dossier.',
+      'Tout membre particulier peut publier ses propres biens. Le statut Professionnel est destiné aux agents et agences immobilières : il est activé après vérification de votre carte professionnelle ou RCCM/IFU par l’équipe Domora.',
   },
   {
-    question: 'Que faire si une annonce ne correspond pas à la réalité ?',
+    question: 'À quoi sert la certification d’un bien immobilier ?',
     answer:
-      'Cliquez sur « Signaler cette annonce » directement sur la fiche du bien en précisant le motif (annonce frauduleuse, prix erroné, bien indisponible ou autre). Nos modérateurs traitent chaque signalement rapidement.',
+      'Les propriétaires peuvent demander la certification d’un bien depuis leur espace personnel. Une fois les justificatifs validés par nos administrateurs, le badge « Bien certifié » apparaît sur l’annonce pour renforcer la confiance des visiteurs.',
   },
   {
-    question: 'Comment publier une annonce en tant que propriétaire ou démarcheur ?',
+    question: 'Que faire si aucune annonce ne correspond encore à ma recherche ?',
     answer:
-      'Connectez-vous à votre espace membre puis rendez-vous dans l’espace partenaire pour enregistrer votre bien et publier votre annonce avec photos et caractéristiques. Les professionnels peuvent aussi demander la validation de leur statut Pro.',
+      'Publiez votre besoin dans la section « Biens recherchés » en précisant la ville, le budget et vos critères, ou sauvegardez vos filtres depuis la page Annonces pour retrouver facilement les nouvelles opportunités.',
+  },
+  {
+    question: 'Comment les annonces sont-elles contrôlées et comment signaler un problème ?',
+    answer:
+      'Chaque annonce est vérifiée par notre équipe de modération avant publication. Si un bien n’est plus disponible ou présente une anomalie, cliquez sur « Signaler cette annonce » sur sa fiche pour alerter nos modérateurs.',
   },
 ]
 

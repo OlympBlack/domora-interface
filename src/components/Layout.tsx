@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
-import { Building2, LayoutDashboard, LogOut, Menu, Search, ShieldCheck, X } from 'lucide-react'
+import { Building2, LogOut, Mail, MapPin, Menu, MessageCircle, Phone, ShieldCheck, X } from 'lucide-react'
 import { useAuth, isAdmin } from '../hooks/useAuth'
 import { errorMessage } from '../lib/api'
 
@@ -63,17 +63,63 @@ export function Layout() {
 
       <footer className="site-footer">
         <div className="container footer-inner">
-          <div>
-            <div className="brand brand-footer"><span className="brand-mark"><Building2 size={20} /></span> Domora</div>
-            <p>La plateforme de confiance pour trouver, publier et gérer vos biens au Maroc.</p>
+          <div className="footer-brand-col">
+            <div className="brand brand-footer">
+              <span className="brand-mark brand-mark-footer"><Building2 size={20} /></span>
+              <span>Domora</span>
+            </div>
+            <p>La plateforme de confiance pour trouver, réserver et gérer vos biens immobiliers en toute sérénité.</p>
           </div>
-          <div className="footer-links">
-            <Link to="/annonces"><Search size={16} /> Explorer les annonces</Link>
-            <Link to="/partenaire"><LayoutDashboard size={16} /> Espace partenaire</Link>
-            <Link to="/administration"><ShieldCheck size={16} /> Administration</Link>
+
+          <div className="footer-col">
+            <h4>Liens utiles</h4>
+            <ul className="footer-links">
+              <li><Link to="/">Accueil</Link></li>
+              <li><Link to="/annonces">Annonces</Link></li>
+              <li><Link to="/recherches">Biens recherchés</Link></li>
+              <li><Link to="/partenaire">Publier un bien</Link></li>
+              <li><Link to={user != null ? '/espace' : '/connexion'}>{user != null ? 'Mon espace' : 'Connexion'}</Link></li>
+            </ul>
+          </div>
+
+          <div className="footer-col">
+            <h4>Informations légales</h4>
+            <ul className="footer-links">
+              <li><Link to="/inscription">Conditions d’utilisation</Link></li>
+              <li><Link to="/inscription">Politique de confidentialité</Link></li>
+              <li><Link to="/annonces">Règles de modération</Link></li>
+              <li><Link to="/recherches">Mentions légales</Link></li>
+            </ul>
+          </div>
+
+          <div className="footer-col">
+            <h4>Contact</h4>
+            <ul className="footer-contact">
+              <li><MessageCircle size={16} /> <span>+229 01 67 46 45 89</span></li>
+              <li><Phone size={16} /> <span>+229 01 67 46 45 89</span></li>
+              <li><Mail size={16} /> <a href="mailto:contact@domora.com">contact@domora.com</a></li>
+              <li><MapPin size={16} /> <span>Cotonou &amp; Abomey-Calavi</span></li>
+            </ul>
           </div>
         </div>
-        <div className="container footer-bottom">© {CURRENT_YEAR} Domora. Tous droits réservés.</div>
+
+        <div className="container footer-bottom">
+          <span>© {CURRENT_YEAR} Domora . Tous droits réservés</span>
+          <button
+            type="button"
+            className="footer-scroll-top"
+            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+          >
+            Défiler vers le haut
+          </button>
+          <button
+            type="button"
+            className="footer-cookies"
+            onClick={() => window.alert('Préférences de cookies : seuls les cookies essentiels de session sont utilisés.')}
+          >
+            Gérer mes cookies
+          </button>
+        </div>
       </footer>
     </div>
   )

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { ArrowRight, MapPin, Search, ShieldCheck, Sparkles } from 'lucide-react'
+import { ArrowRight, ChevronRight, MapPin, Plus, Search, ShieldCheck, Sparkles } from 'lucide-react'
 import { ListingCard } from '../components/ListingCard'
 import { api, errorMessage, storageUrl } from '../lib/api'
 import { formatNumber } from '../lib/format'
@@ -13,12 +13,41 @@ const HERO_FALLBACK_IMAGES = [
   storageUrl('listings/maison-03.webp'),
 ]
 
+const FAQ_ITEMS = [
+  {
+    question: 'Faut-il créer un compte pour chercher un logement ?',
+    answer:
+      'Non, la recherche et la consultation des annonces sont accessibles librement sans inscription. En revanche, un compte membre est nécessaire pour enregistrer des favoris, programmer une visite, signaler une annonce ou émettre un intérêt avec réservation.',
+  },
+  {
+    question: 'Comment une annonce est-elle vérifiée ?',
+    answer:
+      'Chaque annonce soumise sur Domora est examinée par notre équipe de modération avant sa publication. Les propriétaires et professionnels peuvent également demander la certification de leur bien en fournissant les justificatifs requis.',
+  },
+  {
+    question: 'Que comprennent les sommes à l’entrée ?',
+    answer:
+      'Lors de l’émission d’un intérêt, vous versez un pourcentage de garantie sécurisé via FedaPay pour réserver le bien et déclencher l’accompagnement d’un conseiller Domora. Les modalités finales (caution, loyers d’avance ou prix d’acquisition) sont précisées lors du suivi du dossier.',
+  },
+  {
+    question: 'Que faire si une annonce ne correspond pas à la réalité ?',
+    answer:
+      'Cliquez sur « Signaler cette annonce » directement sur la fiche du bien en précisant le motif (annonce frauduleuse, prix erroné, bien indisponible ou autre). Nos modérateurs traitent chaque signalement rapidement.',
+  },
+  {
+    question: 'Comment publier une annonce en tant que propriétaire ou démarcheur ?',
+    answer:
+      'Connectez-vous à votre espace membre puis rendez-vous dans l’espace partenaire pour enregistrer votre bien et publier votre annonce avec photos et caractéristiques. Les professionnels peuvent aussi demander la validation de leur statut Pro.',
+  },
+]
+
 export function HomePage() {
   const [home, setHome] = useState<HomePayload | null>(null)
   const [error, setError] = useState('')
   const [city, setCity] = useState('')
   const [kind, setKind] = useState('')
   const [propertyType, setPropertyType] = useState('')
+  const [openFaq, setOpenFaq] = useState<number | null>(null)
   const navigate = useNavigate()
 
   useEffect(() => {
@@ -155,6 +184,41 @@ export function HomePage() {
             <h2>Publiez une recherche de bien.</h2>
             <p>Décrivez le bien idéal et soyez contacté dès qu’une annonce correspondante est validée.</p>
             <Link className="btn btn-secondary" to="/recherches">Publier ma recherche <ArrowRight size={16} /></Link>
+          </div>
+        </div>
+      </section>
+
+      <section className="section section-soft">
+        <div className="container">
+          <div className="faq-header">
+            <span className="faq-eyebrow">QUESTIONS</span>
+            <h2>Questions fréquentes</h2>
+          </div>
+          <div className="faq-list">
+            {FAQ_ITEMS.map((item, index) => {
+              const isOpen = openFaq === index
+              return (
+                <div key={item.question} className={`faq-item${isOpen ? ' is-open' : ''}`}>
+                  <button
+                    type="button"
+                    className="faq-trigger"
+                    aria-expanded={isOpen}
+                    onClick={() => setOpenFaq(isOpen ? null : index)}
+                  >
+                    <span className="faq-question">
+                      <Plus size={18} className="faq-plus" />
+                      <span>{item.question}</span>
+                    </span>
+                    <ChevronRight size={18} className="faq-chevron" />
+                  </button>
+                  {isOpen && (
+                    <div className="faq-answer">
+                      <p>{item.answer}</p>
+                    </div>
+                  )}
+                </div>
+              )
+            })}
           </div>
         </div>
       </section>
